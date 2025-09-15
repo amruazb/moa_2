@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOA Amendment Editor - LLC to SPC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 350px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #dee2e6;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #e9ecef;
+            border-color: #764ba2;
+        }
+
+        .upload-area.active {
+            background: #e7f3ff;
+            border-color: #4CAF50;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .party-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .party-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .share-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .share-input input {
+            width: 100px;
+        }
+
+        .preview-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .preview-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .preview-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .preview-item strong {
+            color: #667eea;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #666;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -2px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .manual-override {
+            background: #fffbf0;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .language-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .language-btn {
+            padding: 8px 16px;
+            border: 1px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .language-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .extracted-data {
+            background: #e7f3ff;
+            border: 1px solid #4CAF50;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>MOA Amendment Editor</h1>
+            <p>LLC to SPC Conversion Document Processor</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="section">
+                    <h2 class="section-title">Document Upload</h2>
+                    
+                    <div class="upload-area" onclick="document.getElementById('oldMoa').click()">
+                        <p>📄 Upload Old MOA</p>
+                        <small id="oldMoaStatus">Click to upload PDF/DOCX</small>
+                        <input type="file" id="oldMoa" accept=".pdf,.docx,.doc">
+                    </div>
+
+                    <div class="upload-area" onclick="document.getElementById('tradeLicense').click()">
+                        <p>🏢 Upload New Trade License</p>
+                        <small id="tradeLicenseStatus">Click to upload</small>
+                        <input type="file" id="tradeLicense" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+
+                    <div class="upload-area" onclick="document.getElementById('firstPartyEid').click()">
+                        <p>👤 First Party EID</p>
+                        <small id="firstPartyEidStatus">Click to upload</small>
+                        <input type="file" id="firstPartyEid" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+
+                    <div class="upload-area" onclick="document.getElementById('secondPartyEid').click()">
+                        <p>👥 Second Party EID</p>
+                        <small id="secondPartyEidStatus">Click to upload</small>
+                        <input type="file" id="secondPartyEid" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Share Distribution</h2>
+                    <div class="form-group">
+                        <label>First Party Shares (%)</label>
+                        <div class="share-input">
+                            <input type="number" id="firstPartyShares" min="0" max="100" value="0">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Second Party Shares (%)</label>
+                        <div class="share-input">
+                            <input type="number" id="secondPartyShares" min="0" max="100" value="100">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <small style="color: #666;">Total must equal 100%</small>
+                </div>
+
+                <button class="btn btn-primary" onclick="processDocuments()">Process Documents</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+
+            <div class="content-area">
+                <div class="language-toggle">
+                    <button class="language-btn active" onclick="toggleLanguage('en')">English</button>
+                    <button class="language-btn" onclick="toggleLanguage('ar')">العربية</button>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('extracted')">Extracted Data</button>
+                    <button class="tab" onclick="switchTab('manual')">Manual Entry</button>
+                    <button class="tab" onclick="switchTab('preview')">Preview</button>
+                </div>
+
+                <div id="extractedTab" class="tab-content active">
+                    <div class="section">
+                        <h2 class="section-title">Company Information</h2>
+                        <div class="extracted-data" id="companyData">
+                            <p>Upload documents to extract data automatically</p>
+                        </div>
+                        <div class="manual-override">
+                            <div class="form-group">
+                                <label>Company Name (Manual Override)</label>
+                                <input type="text" id="companyNameManual" placeholder="Enter company name if extraction failed">
+                            </div>
+                            <div class="form-group">
+                                <label>MOA Preparation Date</label>
+                                <input type="date" id="moaDate">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2 class="section-title">Parties Information</h2>
+                        
+                        <div class="party-card">
+                            <h3>First Party</h3>
+                            <div id="firstPartyData" class="extracted-data">
+                                <p>Waiting for EID upload...</p>
+                            </div>
+                            <div class="form-group">
+                                <label>Name (Manual)</label>
+                                <input type="text" id="firstPartyName" placeholder="Enter if extraction failed">
+                            </div>
+                            <div class="form-group">
+                                <label>EID Number</label>
+                                <input type="text" id="firstPartyEidNum" placeholder="784-XXXX-XXXXXXX-X">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="firstPartyDob">
+                            </div>
+                            <div class="form-group">
+                                <label>Nationality</label>
+                                <input type="text" id="firstPartyNationality" placeholder="e.g., UAE">
+                            </div>
+                        </div>
+
+                        <div class="party-card">
+                            <h3>Second Party</h3>
+                            <div id="secondPartyData" class="extracted-data">
+                                <p>Waiting for EID upload...</p>
+                            </div>
+                            <div class="form-group">
+                                <label>Name (Manual)</label>
+                                <input type="text" id="secondPartyName" placeholder="Enter if extraction failed">
+                            </div>
+                            <div class="form-group">
+                                <label>EID Number</label>
+                                <input type="text" id="secondPartyEidNum" placeholder="784-XXXX-XXXXXXX-X">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="secondPartyDob">
+                            </div>
+                            <div class="form-group">
+                                <label>Nationality</label>
+                                <input type="text" id="secondPartyNationality" placeholder="e.g., UAE">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2 class="section-title">Old MOA Details</h2>
+                        <div class="extracted-data" id="oldMoaData">
+                            <p>Upload old MOA to extract notarization details</p>
+                        </div>
+                        <div class="manual-override">
+                            <div class="form-group">
+                                <label>Notarization Number</label>
+                                <input type="text" id="notarizationNum" placeholder="Enter manually if needed">
+                            </div>
+                            <div class="form-group">
+                                <label>Notarization Date</label>
+                                <input type="date" id="notarizationDate">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="manualTab" class="tab-content">
+                    <div class="section">
+                        <h2 class="section-title">Manual Data Entry</h2>
+                        <p style="margin-bottom: 20px;">Use this section if document extraction fails or for manual corrections</p>
+                        
+                        <div class="party-card">
+                            <h3>Complete Manual Entry Form</h3>
+                            <div class="form-group">
+                                <label>Amendment Type</label>
+                                <select id="amendmentType">
+                                    <option value="llc-to-spc">LLC to SPC</option>
+                                    <option value="share-transfer">Share Transfer Only</option>
+                                    <option value="partner-addition">Add Partner</option>
+                                    <option value="partner-removal">Remove Partner</option>
+                                </select>
+                            </div>
+                            <!-- Additional manual entry fields would go here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="previewTab" class="tab-content">
+                    <div class="preview-section">
+                        <h3>Document Preview</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressBar"></div>
+                        </div>
+                        <div id="documentPreview">
+                            <div class="preview-item">
+                                <strong>Company:</strong> <span id="previewCompany">-</span>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Type:</strong> LLC to SPC Conversion
+                            </div>
+                            <div class="preview-item">
+                                <strong>First Party:</strong> <span id="previewFirstParty">-</span>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Second Party:</strong> <span id="previewSecondParty">-</span>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Share Transfer:</strong> <span id="previewShares">-</span>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Preamble:</strong>
+                                <p id="previewPreamble" style="margin-top: 10px;">-</p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-success" onclick="generateDocument()">Generate Final Document</button>
+                            <button class="btn btn-primary" onclick="exportToWord()">Export to Word</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let extractedData = {
+            company: {},
+            firstParty: {},
+            secondParty: {},
+            oldMoa: {},
+            shares: {
+                firstParty: 0,
+                secondParty: 100
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        // File upload handlers
+        document.getElementById('oldMoa').addEventListener('change', function(e) {
+            handleFileUpload(e, 'oldMoa');
+        });
+
+        document.getElementById('tradeLicense').addEventListener('change', function(e) {
+            handleFileUpload(e, 'tradeLicense');
+        });
+
+        document.getElementById('firstPartyEid').addEventListener('change', function(e) {
+            handleFileUpload(e, 'firstPartyEid');
+        });
+
+        document.getElementById('secondPartyEid').addEventListener('change', function(e) {
+            handleFileUpload(e, 'secondPartyEid');
+        });
+
+        // Share percentage handlers
+        document.getElementById('firstPartyShares').addEventListener('input', function(e) {
+            const firstShare = parseInt(e.target.value) || 0;
+            const secondShare = 100 - firstShare;
+            document.getElementById('secondPartyShares').value = secondShare;
+            extractedData.shares.firstParty = firstShare;
+            extractedData.shares.secondParty = secondShare;
+            updatePreview();
+        });
+
+        document.getElementById('secondPartyShares').addEventListener('input', function(e) {
+            const secondShare = parseInt(e.target.value) || 0;
+            const firstShare = 100 - secondShare;
+            document.getElementById('firstPartyShares').value = firstShare;
+            extractedData.shares.firstParty = firstShare;
+            extractedData.shares.secondParty = secondShare;
+            updatePreview();
+        });
+
+        function handleFileUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusElement = document.getElementById(type + 'Status');
+            statusElement.textContent = `✓ ${file.name}`;
+            statusElement.style.color = '#28a745';
+
+            // Simulate document processing
+            setTimeout(() => {
+                processUploadedFile(file, type);
+            }, 1000);
+        }
+
+        function processUploadedFile(file, type) {
+            // Simulate extraction based on file type
+            switch(type) {
+                case 'oldMoa':
+                    extractOldMoaData(file);
+                    break;
+                case 'tradeLicense':
+                    extractTradeLicenseData(file);
+                    break;
+                case 'firstPartyEid':
+                    extractEidData(file, 'firstParty');
+                    break;
+                case 'secondPartyEid':
+                    extractEidData(file, 'secondParty');
+                    break;
+            }
+        }
+
+        function extractOldMoaData(file) {
+            // Simulate extraction
+            extractedData.oldMoa = {
+                notarizationNumber: 'NOT-2024-' + Math.floor(Math.random() * 10000),
+                notarizationDate: '2024-01-15',
+                originalShares: {
+                    firstParty: 49,
+                    secondParty: 51
+                }
+            };
+
+            document.getElementById('oldMoaData').innerHTML = `
+                <p><strong>Notarization Number:</strong> ${extractedData.oldMoa.notarizationNumber}</p>
+                <p><strong>Notarization Date:</strong> ${extractedData.oldMoa.notarizationDate}</p>
+                <p><strong>Original Shares:</strong> First Party: ${extractedData.oldMoa.originalShares.firstParty}%, Second Party: ${extractedData.oldMoa.originalShares.secondParty}%</p>
+            `;
+
+            document.getElementById('notarizationNum').value = extractedData.oldMoa.notarizationNumber;
+            document.getElementById('notarizationDate').value = extractedData.oldMoa.notarizationDate;
+        }
+
+        function extractTradeLicenseData(file) {
+            // Simulate extraction
+            extractedData.company = {
+                name: 'ABC Trading LLC',
+                newName: 'ABC Trading SPC',
+                licenseNumber: 'TL-2024-' + Math.floor(Math.random() * 100000)
+            };
+
+            document.getElementById('companyData').innerHTML = `
+                <p><strong>Company Name:</strong> ${extractedData.company.name}</p>
+                <p><strong>New Name:</strong> ${extractedData.company.newName}</p>
+                <p><strong>License Number:</strong> ${extractedData.company.licenseNumber}</p>
+            `;
+        }
+
+        function extractEidData(file, party) {
+            // Simulate extraction
+            const data = {
+                name: party === 'firstParty' ? 'Ahmed Al Mansouri' : 'Mohammed Al Rashidi',
+                eidNumber: '784-' + (1970 + Math.floor(Math.random() * 30)) + '-' + Math.floor(Math.random() * 10000000) + '-' + Math.floor(Math.random() * 10),
+                dob: party === 'firstParty' ? '1985-06-15' : '1990-03-22',
+                nationality: 'UAE'
+            };
+
+            extractedData[party] = data;
+
+            const dataElement = document.getElementById(party + 'Data');
+            dataElement.innerHTML = `
+                <p><strong>Name:</strong> ${data.name}</p>
+                <p><strong>EID:</strong> ${data.eidNumber}</p>
+                <p><strong>DOB:</strong> ${data.dob}</p>
+                <p><strong>Nationality:</strong> ${data.nationality}</p>
+            `;
+
+            // Update manual fields
+            document.getElementById(party + 'Name').value = data.name;
+            document.getElementById(party + 'EidNum').value = data.eidNumber;
+            document.getElementById(party + 'Dob').value = data.dob;
+            document.getElementById(party + 'Nationality').value = data.nationality;
+        }
+
+        function switchTab(tab) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            // Add active class to selected tab and content
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+
+            if (tab === 'preview') {
+                updatePreview();
+            }
+        }
+
+        function toggleLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.language-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function updatePreview() {
+            const firstPartyName = document.getElementById('firstPartyName').value || extractedData.firstParty.name || '-';
+            const secondPartyName = document.getElementById('secondPartyName').value || extractedData.secondParty.name || '-';
+            const companyName = document.getElementById('companyNameManual').value || extractedData.company.name || '-';
+
+            document.getElementById('previewCompany').textContent = companyName;
+            document.getElementById('previewFirstParty').textContent = firstPartyName;
+            document.getElementById('previewSecondParty').textContent = secondPartyName;
+            
+            const shareText = `${extractedData.shares.firstParty}% to ${extractedData.shares.secondParty}%`;
+            document.getElementById('previewShares').textContent = shareText;
+
+            // Generate preamble based on share distribution
+            let preamble = '';
+            if (extractedData.shares.secondParty === 100) {
+                preamble = `The First Party, ${firstPartyName}, hereby transfers all of their shares (${extractedData.oldMoa.originalShares?.firstParty || extractedData.shares.firstParty}%) in ${companyName} to the Second Party, ${secondPartyName}, free of cost. This transfer converts the company from LLC to SPC structure.`;
+            } else {
+                preamble = `Share transfer agreement between ${firstPartyName} and ${secondPartyName} for the conversion of ${companyName} from LLC to SPC structure.`;
+            }
+            document.getElementById('previewPreamble').textContent = preamble;
+        }
+
+        function processDocuments() {
+            // Show progress
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = '0%';
+            
+            // Simulate processing
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    // Switch to preview tab
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.tab')[2].classList.add('active');
+                    document.getElementById('previewTab').classList.add('active');
+                    updatePreview();
+                }
+            }, 200);
+        }
+
+        function generateDocument() {
+            alert('Document generation would be implemented here. This would create the final MOA amendment document based on all the extracted and manual data.');
+        }
+
+        function exportToWord() {
+            alert('Export to Word functionality would be implemented here. This would generate a .docx file with all the amendment details in both English and Arabic.');
+        }
+
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all data?')) {
+                location.reload();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('moaDate').value = today;
+        });
+    </script>
+</body>
+</html>
